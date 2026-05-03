@@ -1,0 +1,12 @@
+.env
+
+bin/
+obj/
+
+.vs/
+*.user
+*.suo
+
+*.db
+Logs/
+contacts.csv

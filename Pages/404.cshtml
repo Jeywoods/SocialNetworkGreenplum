@@ -1,0 +1,22 @@
+﻿@page
+@{
+    ViewData["Title"] = "404 - Page Not Found";
+    Layout = "_Layout";
+}
+
+<div class="relative h-[600px]">
+    <div class="absolute inset-0 z-0">
+        <img src="/images/shrek.jpg" alt="Shrek" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-black bg-opacity-60"></div>
+    </div>
+    <div class="relative z-10 h-full flex items-center justify-center">
+        <div class="text-center px-4">
+            <h1 class="text-6xl font-extrabold text-white sm:text-7xl md:text-8xl">404</h1>
+            <p class="mt-4 text-xl text-swamp-300">What are you doing in my swamp!?</p>
+            <p class="mt-2 text-swamp-400">The page you're looking for doesn't exist or has been moved.</p>
+            <a href="/" class="mt-8 inline-block bg-swamp-500 text-white px-8 py-3 rounded-full hover:bg-swamp-600 transition">
+                ← Back to Home
+            </a>
+        </div>
+    </div>
+</div>
