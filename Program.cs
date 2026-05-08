@@ -4,16 +4,15 @@ using Microsoft.EntityFrameworkCore;
 using Middleware;
 using Microsoft.AspNetCore.Mvc;
 
-// Загружаем .env файл
 DotNetEnv.Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Настройка логирования
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
-builder.Services.AddRazorPages();
+// Сервисы
+builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IMailService, MailService>();
 builder.Services.AddTransient<ICsvService, CsvService>();
 builder.Services.AddScoped<IHashtagService, HashtagService>();
@@ -24,7 +23,7 @@ var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
+    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
@@ -32,51 +31,50 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
-// Middleware для логирования
 app.UseMiddleware<RequestLoggingMiddleware>();
 
-app.MapRazorPages();
+// Маршруты для MVC
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Endpoint для подписки
+// Короткие маршруты для страниц
+app.MapControllerRoute(name: "about", pattern: "about", defaults: new { controller = "Home", action = "About" });
+app.MapControllerRoute(name: "contact", pattern: "contact", defaults: new { controller = "Home", action = "Contact" });
+app.MapControllerRoute(name: "privacy", pattern: "privacy", defaults: new { controller = "Home", action = "Privacy" });
+app.MapControllerRoute(name: "tos", pattern: "tos", defaults: new { controller = "Home", action = "Tos" });
+app.MapControllerRoute(name: "feed", pattern: "feed", defaults: new { controller = "Feed", action = "Index" });
+app.MapControllerRoute(name: "profile", pattern: "Profile/{username}", defaults: new { controller = "Profile", action = "Index" });
+app.MapControllerRoute(name: "post", pattern: "Post/{id}", defaults: new { controller = "Post", action = "Index" });
+app.MapControllerRoute(name: "ponds", pattern: "Ponds/{tag}", defaults: new { controller = "Ponds", action = "Index" });
+
+// API для подписки
 app.MapPost("/api/subscribe", async ([FromBody] string email, IMailService mailService) =>
 {
-    Console.WriteLine($"=== SUBSCRIBE ATTEMPT ===");
     Console.WriteLine($"Email: {email}");
 
     if (string.IsNullOrEmpty(email))
     {
-        Console.WriteLine("Email is empty");
         return Results.BadRequest("Email required");
     }
 
     try
     {
         bool result = mailService.SendEmail(email, "Welcome to Greenswamp!", "Thank you for subscribing!");
-        Console.WriteLine($"Send result: {result}");
-
-        if (result)
-        {
-            Console.WriteLine($"Success! Email sent to {email}");
-            return Results.Ok("Email sent");
-        }
-        else
-        {
-            Console.WriteLine($"Failed to send email to {email}");
-            return Results.Problem("Failed to send email");
-        }
+        return result ? Results.Ok("Email sent") : Results.Problem("Failed to send email");
     }
     catch (Exception ex)
     {
         Console.WriteLine($"EXCEPTION: {ex.Message}");
-        Console.WriteLine($"Stack trace: {ex.StackTrace}");
         return Results.Problem(ex.Message);
     }
 });
 
-// Резервный маршрут для 404
-app.MapFallbackToPage("/404");
-
-// Настройка 404
-app.UseStatusCodePagesWithReExecute("/404");
+// 404 для всего остального
+app.MapFallback(context =>
+{
+    context.Response.Redirect("/Home/NotFound");
+    return Task.CompletedTask;
+});
 
 app.Run();

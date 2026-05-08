@@ -144,13 +144,11 @@
         subscribeForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // Получаем и очищаем от пробелов введённый email
             const email = emailInput.value.trim();
 
-            // Проверяем что email не пустой
             if (!email) {
                 alert('Please enter your email address');
-                return; // Прерываем выполнение
+                return; 
             }
 
             // Блокируем кнопку чтоб не было повторной отправки
@@ -158,24 +156,21 @@
             subscribeButton.textContent = 'Sending...';
 
             try {
-                // Отправляем асинхронный post запрос
                 const response = await fetch('/api/subscribe', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(email) // Отправляем email как JSON
+                    body: JSON.stringify(email) 
                 });
 
-                // Проверяем успешность ответа
                 if (response.ok) {
                     alert('Successfully subscribed! Check your email.');
-                    emailInput.value = ''; // Очищаем поле ввода
+                    emailInput.value = '';
                 } else {
                     alert('Subscription failed. Please try again.');
                 }
             } catch (error) {
                 alert('Network error. Please try again.');
             } finally {
-                //Можно жмякать снова
                 subscribeButton.disabled = false;
                 subscribeButton.textContent = 'Subscribe';
             }

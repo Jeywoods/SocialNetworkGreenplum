@@ -1,0 +1,8 @@
+﻿@model GreenswampSite.Models.Post
+@{
+    ViewData["Title"] = "Post (MVC)";
+}
+
+<h1>@Model.User?.display_name</h1>
+<p>@Model.content</p>
+<a href="/feed/mvc">Back</a>

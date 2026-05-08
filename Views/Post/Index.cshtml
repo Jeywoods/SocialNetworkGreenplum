@@ -1,0 +1,147 @@
+﻿@{
+    ViewData["Title"] = "Post - Greenswamp";
+    Layout = null;
+    var post = ViewBag.Post as GreenswampSite.Models.Post;
+    var comments = ViewBag.Comments as List<GreenswampSite.Models.Interaction>;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@post?.User?.display_name - Greenswamp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        swamp: {
+                            50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
+                            400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
+                            800: '#166534', 900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-swamp-50">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Back button -->
+        <a href="/Feed" class="inline-flex items-center text-swamp-600 hover:text-swamp-800 mb-6">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Feed
+        </a>
+
+        <!-- Main Post -->
+        <div class="bg-white rounded-xl shadow-sm p-8 mb-6">
+            <div class="flex items-start space-x-4">
+                <img src="@(post?.User?.avatar_url ?? "https://i.pravatar.cc/100")" alt="User" class="w-16 h-16 rounded-full">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-2">
+                        <h4 class="font-semibold text-swamp-900 text-lg">@post?.User?.display_name</h4>
+                        <a href="/Profile/@post?.User?.username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@post?.User?.username</a>
+                        <span class="text-swamp-500">·</span>
+                        <span class="text-sm text-swamp-500">
+                            @{
+                                var postDiff = DateTime.Now - (post?.created_at ?? DateTime.Now);
+                                string postTimeAgo;
+                                if (postDiff.TotalMinutes < 1) postTimeAgo = "just now";
+                                else if (postDiff.TotalMinutes < 60) postTimeAgo = $"{(int)postDiff.TotalMinutes}min";
+                                else if (postDiff.TotalHours < 24) postTimeAgo = $"{(int)postDiff.TotalHours}h";
+                                else postTimeAgo = $"{postDiff.Days}d";
+                            }
+                            @postTimeAgo
+                        </span>
+                    </div>
+                    <p class="mt-4 text-swamp-800 text-lg leading-relaxed whitespace-pre-wrap">@post?.content</p>
+
+                    @if (post?.post_type == "image" && !string.IsNullOrEmpty(post?.media_url))
+                    {
+                        <img src="@post?.media_url" alt="Post image" class="mt-4 rounded-lg max-w-full">
+                    }
+
+                    @if (post?.post_type == "video" && !string.IsNullOrEmpty(post?.media_url))
+                    {
+                        <video controls class="mt-4 rounded-lg max-w-full">
+                            <source src="@post?.media_url" type="video/mp4">
+                        </video>
+                    }
+
+                    @if (post?.Event != null)
+                    {
+                        <div class="mt-4 bg-swamp-100 rounded-lg p-4">
+                            <p class="text-swamp-700">📅 <strong>Event:</strong> @post.Event.location</p>
+                            <p class="text-swamp-700">🕒 <strong>Time:</strong> @post.Event.event_time.ToString("MMM dd, yyyy - HH:mm")</p>
+                            @if (post.Event.host_org != null)
+                            {
+                                <p class="text-swamp-700">🏢 <strong>Host:</strong> @post.Event.host_org</p>
+                            }
+                            <p class="text-swamp-700">✅ <strong>RSVP:</strong> @post.Event.rsvp_count / @(post.Event.max_capacity?.ToString() ?? "Unlimited")</p>
+                        </div>
+                    }
+
+                    <div class="mt-6 flex items-center space-x-8 text-swamp-500 border-t border-b py-4">
+                        <span class="flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                            <span>@ViewBag.CommentsCount Answers</span>
+                        </span>
+                        <span class="flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                            <span>@ViewBag.ReribbsCount Reribbs</span>
+                        </span>
+                        <span class="flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                            <span>@ViewBag.LikesCount Likes</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="bg-white rounded-xl shadow-sm p-8">
+            <h3 class="text-xl font-bold text-swamp-800 mb-6">Answers (@ViewBag.CommentsCount)</h3>
+
+            @if (comments == null || !comments.Any())
+            {
+                <p class="text-swamp-500 text-center py-4">No answers yet. Be the first to answer!</p>
+            }
+            else
+            {
+                @foreach (var comment in comments)
+                {
+                    <div class="border-b border-swamp-100 last:border-0 py-4">
+                        <div class="flex items-start space-x-3">
+                            <img src="@(comment.User?.avatar_url ?? "https://i.pravatar.cc/40")" alt="User" class="w-10 h-10 rounded-full">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <a href="/Profile/@comment.User?.username" class="font-semibold text-swamp-800 hover:text-swamp-600">@comment.User?.display_name</a>
+                                    <a href="/Profile/@comment.User?.username" class="text-xs text-swamp-500">@@@comment.User?.username</a>
+                                    <span class="text-xs text-swamp-400">
+                                        @{
+                                            var commentDiff = DateTime.Now - (comment.created_at);
+                                            string commentTimeAgo;
+                                            if (commentDiff.TotalMinutes < 1) commentTimeAgo = "just now";
+                                            else if (commentDiff.TotalMinutes < 60) commentTimeAgo = $"{(int)commentDiff.TotalMinutes}min";
+                                            else if (commentDiff.TotalHours < 24) commentTimeAgo = $"{(int)commentDiff.TotalHours}h";
+                                            else commentTimeAgo = $"{commentDiff.Days}d";
+                                        }
+                                        @commentTimeAgo
+                                    </span>
+                                </div>
+                                <p class="mt-1 text-swamp-700">@comment.content</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</body>
+</html>
