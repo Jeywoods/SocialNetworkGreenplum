@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace GreenswampSite.Pages
+namespace GreenswampSite.Views.Account
 {
-    public class TosModel : PageModel
+    public class LoginModel : PageModel
     {
         public void OnGet()
         {

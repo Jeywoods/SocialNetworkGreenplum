@@ -1,5 +1,4 @@
 ﻿using CsvHelper;
-using GreenswampSite.Pages;
 using System.Globalization;
 using System.Text;
 
@@ -7,7 +6,7 @@ namespace GreenswampSite.Services
 {
     public interface ICsvService
     {
-        Task SaveContactAsync(ContactInput contact);
+        Task SaveContactAsync(string name, string email, string topic, string message);
     }
 
     public class CsvService : ICsvService
@@ -21,17 +20,16 @@ namespace GreenswampSite.Services
             _filePath = Path.Combine(Directory.GetCurrentDirectory(), "contacts.csv");
         }
 
-        public async Task SaveContactAsync(ContactInput contact)
+        public async Task SaveContactAsync(string name, string email, string topic, string message)
         {
             var fileExists = File.Exists(_filePath);
-            //преобразование данные для csv
             var record = new ContactCsvRecord
             {
                 Timestamp = DateTime.Now,
-                Name = contact.Name,
-                Email = contact.Email,
-                Topic = contact.Topic,
-                Message = contact.Message
+                Name = name,
+                Email = email,
+                Topic = topic,
+                Message = message
             };
 
             using (var writer = new StreamWriter(_filePath, append: true, Encoding.UTF8))
@@ -39,11 +37,8 @@ namespace GreenswampSite.Services
             {
                 if (!fileExists)
                     csv.WriteHeader<ContactCsvRecord>();
-                //переходим на новую строку
                 await csv.NextRecordAsync();
-                //записываем данные
                 csv.WriteRecord(record);
-                //завершаем строчку
                 await csv.NextRecordAsync();
             }
         }
@@ -52,9 +47,9 @@ namespace GreenswampSite.Services
     public class ContactCsvRecord
     {
         public DateTime Timestamp { get; set; }
-        public string Name { get; set; }
-        public string Email { get; set; }
-        public string Topic { get; set; }
-        public string Message { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Topic { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
     }
 }

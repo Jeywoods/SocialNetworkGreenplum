@@ -1,109 +1,104 @@
 ﻿@model List<GreenswampSite.Controllers.PostWithInfo>
 @{
     ViewData["Title"] = $"#{ViewBag.TagName} - Greenswamp Ponds";
-    Layout = null;
+    Layout = "_Layout";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>#@ViewBag.TagName - Greenswamp Ponds</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        swamp: {
-                            50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
-                            400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
-                            800: '#166534', 900: '#14532d',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-swamp-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <!-- лента с постами -->
-            <div class="lg:col-span-3">
-                <div class="bg-white rounded-xl shadow-sm divide-y">
-                    <div class="p-6 border-b">
-                        <a href="/Feed" class="text-swamp-600 hover:text-swamp-800 flex items-center space-x-2">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
-                            <span>Back to Feed</span>
-                        </a>
-                    </div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Левая колонка с текущим тегом -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <a href="/Feed" class="text-swamp-600 hover:text-swamp-800 flex items-center space-x-2 mb-6">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>Back to Feed</span>
+                </a>
 
-                    <div class="p-6 border-b">
-                        <h1 class="text-xl font-bold text-swamp-900">Posts tagged with <span class="text-swamp-600">#@ViewBag.TagName</span></h1>
-                        <p class="text-swamp-500 text-sm mt-1">@Model.Count posts found</p>
-                    </div>
-
-                    @if (!Model.Any())
-                    {
-                        <div class="p-12 text-center text-swamp-500">
-                            <p class="text-lg">No posts found with tag <strong>#@ViewBag.TagName</strong></p>
-                        </div>
-                    }
-
-                    @foreach (var post in Model)
-                    {
-                        <div class="p-6">
-                            <div class="flex items-start space-x-3">
-                                <img src="@post.AvatarUrl" alt="User" class="w-12 h-12 rounded-full">
-                                <div class="flex-1">
-                                    <div class="flex items-center space-x-2">
-                                        <a href="/Profile/@post.Username" class="font-semibold text-swamp-900 hover:text-swamp-700">@post.UserName</a>
-                                        <a href="/Profile/@post.Username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@post.Username</a>
-                                        <span class="text-swamp-500">·</span>
-                                        <span class="text-sm text-swamp-500">@post.TimeAgo</span>
-                                    </div>
-                                    <p class="mt-2 text-swamp-700">@Html.Raw(post.ContentWithLinks)</p>
-                                    <div class="mt-4 flex items-center space-x-6 text-swamp-500">
-                                        <a href="/Post/@post.PostId" class="hover:text-swamp-600">@post.CommentsCount Comments</a>
-                                        <span class="hover:text-swamp-600">@post.ReribbsCount Reribbs</span>
-                                        <span class="hover:text-swamp-600">@post.LikesCount Likes</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-
-            <!-- топ по тегам -->
-            <div class="lg:col-span-1">
-                <div class="bg-white rounded-xl shadow-sm p-6 sticky top-8">
-                    <div class="mb-6">
-                        <div class="bg-swamp-100 rounded-lg p-4">
-                            <p class="text-swamp-900 text-sm">🏷️ Posts tagged with</p>
-                            <h2 class="text-2xl font-bold text-swamp-700 mt-1">#@ViewBag.TagName</h2>
-                        </div>
-                    </div>
-
-                    <div class="border-t pt-6">
-                        <h3 class="font-bold text-swamp-900 mb-4">🔥 Trending Ponds</h3>
-                        <div class="space-y-3">
-                            @foreach (var tag in ViewBag.TrendingTags)
-                            {
-                                <a href="/Ponds/@tag.Name" class="block hover:bg-swamp-50 rounded-lg p-2 -mx-2 transition">
-                                    <p class="font-medium text-swamp-700">#@tag.Name</p>
-                                    <p class="text-xs text-swamp-400">@tag.Count posts</p>
-                                </a>
-                            }
-                        </div>
+                <div class="mb-6">
+                    <div class="bg-swamp-100 rounded-lg p-4">
+                        <p class="text-swamp-900 text-sm">🏷️ Posts tagged with</p>
+                        <h2 class="text-2xl font-bold text-swamp-700 mt-1">#@ViewBag.TagName</h2>
                     </div>
                 </div>
             </div>
         </div>
+
+        <!-- Посты с тегом -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-sm divide-y">
+                <div class="p-6 border-b">
+                    <h1 class="text-xl font-bold text-swamp-900">Posts tagged with <span class="text-swamp-600">#@ViewBag.TagName</span></h1>
+                    <p class="text-swamp-500 text-sm mt-1">@Model.Count posts found</p>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="p-12 text-center text-swamp-500">
+                        <p class="text-lg">No posts found with tag <strong>#@ViewBag.TagName</strong></p>
+                    </div>
+                }
+
+                @foreach (var post in Model)
+                {
+                    <div class="p-6">
+                        <div class="flex items-start space-x-3">
+                            <img src="@post.AvatarUrl" alt="User" class="w-12 h-12 rounded-full">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <a href="/Profile/@post.Username" class="font-semibold text-swamp-900 hover:text-swamp-700">@post.UserName</a>
+                                    <a href="/Profile/@post.Username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@post.Username</a>
+                                    <span class="text-swamp-500">·</span>
+                                    <span class="text-sm text-swamp-500">@post.TimeAgo</span>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(post.Content))
+                                {
+                                    <p class="mt-2 text-swamp-700">@Html.Raw(post.ContentWithLinks)</p>
+                                }
+
+                                @if (post.PostType == "image" && !string.IsNullOrEmpty(post.MediaUrl))
+                                {
+                                    <img src="@post.MediaUrl" alt="Post image" class="mt-3 rounded-lg max-w-full">
+                                }
+
+                                @if (post.PostType == "video" && !string.IsNullOrEmpty(post.MediaUrl))
+                                {
+                                    <video controls class="mt-3 rounded-lg max-w-full">
+                                        <source src="@post.MediaUrl" type="video/mp4">
+                                    </video>
+                                }
+
+                                <div class="mt-4 flex items-center space-x-6 text-swamp-500">
+                                    <a href="/Post/@post.PostId" class="hover:text-swamp-600">@post.CommentsCount Comments</a>
+                                    <span class="hover:text-swamp-600">@post.ReribbsCount Reribbs</span>
+                                    <span class="hover:text-swamp-600">@post.LikesCount Likes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Правая колонка с Trending Ponds -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="font-bold text-swamp-900 mb-4 text-lg">🔥 Trending Ponds</h3>
+                <div class="space-y-3">
+                    @if (ViewBag.TrendingTags != null)
+                    {
+                        @foreach (var tag in ViewBag.TrendingTags)
+                        {
+                            <a href="/Ponds/@tag.Name" class="block hover:bg-swamp-50 rounded-lg p-2 -mx-2 transition">
+                                <p class="font-medium text-swamp-700">#@tag.Name</p>
+                                <p class="text-xs text-swamp-400">@tag.Count posts</p>
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
     </div>
-</body>
-</html>
+</div>

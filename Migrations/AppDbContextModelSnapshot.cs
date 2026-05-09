@@ -17,29 +17,6 @@ namespace GreenswampSite.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.0");
 
-            modelBuilder.Entity("GreenswampSite.Models.Auth", b =>
-                {
-                    b.Property<int>("user_id")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime?>("last_login")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("password_hash")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("reset_token")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("token_expiry")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("user_id");
-
-                    b.ToTable("Auths");
-                });
-
             modelBuilder.Entity("GreenswampSite.Models.Event", b =>
                 {
                     b.Property<int>("event_id")
@@ -201,6 +178,9 @@ namespace GreenswampSite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AuthId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("avatar_url")
                         .HasColumnType("TEXT");
 
@@ -224,17 +204,6 @@ namespace GreenswampSite.Migrations
                     b.HasKey("user_id");
 
                     b.ToTable("Users");
-                });
-
-            modelBuilder.Entity("GreenswampSite.Models.Auth", b =>
-                {
-                    b.HasOne("GreenswampSite.Models.User", "User")
-                        .WithOne("Auth")
-                        .HasForeignKey("GreenswampSite.Models.Auth", "user_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GreenswampSite.Models.Event", b =>
@@ -306,8 +275,7 @@ namespace GreenswampSite.Migrations
 
             modelBuilder.Entity("GreenswampSite.Models.Post", b =>
                 {
-                    b.Navigation("Event")
-                        .IsRequired();
+                    b.Navigation("Event");
 
                     b.Navigation("Interactions");
 
@@ -323,9 +291,6 @@ namespace GreenswampSite.Migrations
 
             modelBuilder.Entity("GreenswampSite.Models.User", b =>
                 {
-                    b.Navigation("Auth")
-                        .IsRequired();
-
                     b.Navigation("Interactions");
 
                     b.Navigation("Posts");

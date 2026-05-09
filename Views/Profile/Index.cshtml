@@ -1,168 +1,151 @@
 ﻿@{
     ViewData["Title"] = $"{ViewBag.User?.display_name} - Greenswamp";
-    Layout = null;
+    Layout = "_Layout";
     var user = ViewBag.User as GreenswampSite.Models.User;
     var posts = ViewBag.UserPosts as List<GreenswampSite.Models.Post>;
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@user?.display_name - Greenswamp</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        swamp: {
-                            50: '#f0fdf4', 100: '#dcfce7', 200: '#bbf7d0', 300: '#86efac',
-                            400: '#4ade80', 500: '#22c55e', 600: '#16a34a', 700: '#15803d',
-                            800: '#166534', 900: '#14532d',
-                        }
-                    }
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-0 lg:divide-x sm:divide-y">
+        <!-- Left Sidebar -->
+        <div class="lg:col-span-1 bg-white">
+            <div class="p-6 pb-0">
+                <div class="flex space-x-3">
+                    <img src="@(user?.avatar_url ?? "https://i.pravatar.cc/100")" alt="User" class="w-16 h-16 rounded-full">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-semibold text-swamp-900">@user?.display_name</h4>
+                                </div>
+                                <a href="/Profile/@user?.username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@user?.username</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <a href="/Feed" class="p-1 text-swamp-900 flex items-center space-x-2 hover:bg-swamp-50 rounded-lg">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" /></svg>
+                    <h3 class="text-lg font-semibold">Swamp</h3>
+                </a>
+
+                @if (User.Identity.IsAuthenticated && user?.username == User.Identity.Name)
+                {
+                    <div class="mt-4">
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-full hover:bg-red-600 w-full">Logout</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Main Feed -->
+        <div class="lg:col-span-2 divide-y bg-white">
+            <!-- Profile Header -->
+            <div class="relative overflow-hidden">
+                <div class="h-48 bg-swamp-800 relative">
+                    <div class="absolute inset-0 bg-gradient-to-b from-swamp-600 to-swamp-200"></div>
+                    <div class="absolute -bottom-12 left-6">
+                        <div class="w-32 h-32 rounded-full border-4 border-swamp-600 bg-swamp-800 overflow-hidden shadow-xl">
+                            <img src="@(user?.avatar_url ?? "https://i.pravatar.cc/200")" class="w-full h-full object-cover" alt="Profile avatar">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-20 pb-6 px-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h1 class="text-2xl font-bold text-swamp-900">@user?.display_name</h1>
+                            <p class="text-swamp-500">@@@user?.username</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex gap-6 text-swamp-700">
+                        <div><span class="text-swamp-400 font-medium">@ViewBag.FollowingCount</span> Following</div>
+                        <div><span class="text-swamp-400 font-medium">@ViewBag.FollowersCount</span> Followers</div>
+                    </div>
+                    <p class="mt-4 text-swamp-700">@(user?.bio ?? "No bio yet")</p>
+                </div>
+            </div>
+
+            @if (posts == null || !posts.Any())
+            {
+                <div class="bg-white shadow-sm p-6 text-center text-swamp-500">
+                    No posts yet.
+                </div>
+            }
+            else
+            {
+                @foreach (var post in posts)
+                {
+                    <div class="bg-white shadow-sm p-6">
+                        <div class="flex items-start space-x-3">
+                            <img src="@(user?.avatar_url ?? "https://i.pravatar.cc/100")" alt="User" class="w-16 h-16 rounded-full">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-semibold text-swamp-900">@user?.display_name</h4>
+                                    <a href="/Profile/@user?.username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@user?.username</a>
+                                    <span class="text-swamp-500">·</span>
+                                    <a href="/Post/@post.post_id" class="text-sm text-swamp-500 hover:text-swamp-700">
+                                        @{
+                                            var diff = DateTime.Now - post.created_at;
+                                            string timeAgo;
+                                            if (diff.TotalMinutes < 1) timeAgo = "just now";
+                                            else if (diff.TotalMinutes < 60) timeAgo = $"{(int)diff.TotalMinutes}min";
+                                            else if (diff.TotalHours < 24) timeAgo = $"{(int)diff.TotalHours}h";
+                                            else timeAgo = $"{diff.Days}d";
+                                        }
+                                        @timeAgo
+                                    </a>
+                                </div>
+                                <p class="mt-2 text-swamp-700">@post.content</p>
+
+                                @if (post.post_type == "image" && !string.IsNullOrEmpty(post.media_url))
+                                {
+                                    <img src="@post.media_url" alt="Post image" class="mt-3 rounded-lg max-w-full">
+                                }
+
+                                @if (post.post_type == "video" && !string.IsNullOrEmpty(post.media_url))
+                                {
+                                    <video controls class="mt-3 rounded-lg max-w-full">
+                                        <source src="@post.media_url" type="video/mp4">
+                                    </video>
+                                }
+
+                                <div class="mt-4 flex items-center space-x-6 text-swamp-500">
+                                    <a href="/Post/@post.post_id" class="flex items-center space-x-2 hover:text-swamp-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                                        <span>@(post.Interactions?.Count(i => i.interaction_type == "comment") ?? 0) Answers</span>
+                                    </a>
+                                    <button class="flex items-center space-x-2 hover:text-swamp-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                                        <span>@(post.Interactions?.Count(i => i.interaction_type == "reribb") ?? 0) Reribbs</span>
+                                    </button>
+                                    <button class="flex items-center space-x-2 hover:text-swamp-600">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                                        <span>@(post.Interactions?.Count(i => i.interaction_type == "like") ?? 0) Likes</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 }
             }
-        }
-    </script>
-</head>
-<body class="bg-swamp-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-0 lg:divide-x sm:divide-y">
-            <!-- Left Sidebar -->
-            <div class="lg:col-span-1 bg-white">
-                <div class="p-6 pb-0">
-                    <div class="flex space-x-3">
-                        <img src="@(user?.avatar_url ?? "https://i.pravatar.cc/100")" alt="User" class="w-16 h-16 rounded-full">
-                        <div class="flex-1">
-                            <div class="flex items-center justify-between">
-                                <div class="space-y-1">
-                                    <div class="flex items-center space-x-2">
-                                        <h4 class="font-semibold text-swamp-900">@user?.display_name</h4>
-                                    </div>
-                                    <a href="/Profile/@user?.username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@user?.username</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        </div>
 
-                <div class="p-6 space-y-4">
-                    <a href="/Feed" class="p-1 text-swamp-900 flex items-center space-x-2 hover:bg-swamp-50 rounded-lg">
-                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" /></svg>
-                        <h3 class="text-lg font-semibold">Swamp</h3>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Main Feed -->
-            <div class="lg:col-span-2 divide-y bg-white">
-                <!-- Profile Header -->
-                <div class="relative overflow-hidden">
-                    <div class="h-48 bg-swamp-800 relative">
-                        <div class="absolute inset-0 bg-gradient-to-b from-swamp-600 to-swamp-200"></div>
-                        <div class="absolute -bottom-12 left-6">
-                            <div class="w-32 h-32 rounded-full border-4 border-swamp-600 bg-swamp-800 overflow-hidden shadow-xl">
-                                <img src="@(user?.avatar_url ?? "https://i.pravatar.cc/200")" class="w-full h-full object-cover" alt="Profile avatar">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pt-20 pb-6 px-6">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <h1 class="text-2xl font-bold text-swamp-900">@user?.display_name</h1>
-                                <p class="text-swamp-500">@@@user?.username</p>
-                            </div>
-                        </div>
-                        <div class="mt-4 flex gap-6 text-swamp-700">
-                            <div><span class="text-swamp-400 font-medium">@ViewBag.FollowingCount</span> Following</div>
-                            <div><span class="text-swamp-400 font-medium">@ViewBag.FollowersCount</span> Followers</div>
-                        </div>
-                        <p class="mt-4 text-swamp-700">@(user?.bio ?? "No bio yet")</p>
-                    </div>
-                </div>
-
-                @if (posts == null || !posts.Any())
-                {
-                    <div class="bg-white shadow-sm p-6 text-center text-swamp-500">
-                        No posts yet.
-                    </div>
-                }
-                else
-                {
-                    @foreach (var post in posts)
-                    {
-                        <div class="bg-white shadow-sm p-6">
-                            <div class="flex items-start space-x-3">
-                                <img src="@(user?.avatar_url ?? "https://i.pravatar.cc/100")" alt="User" class="w-16 h-16 rounded-full">
-                                <div class="flex-1">
-                                    <div class="flex items-center space-x-2">
-                                        <h4 class="font-semibold text-swamp-900">@user?.display_name</h4>
-                                        <a href="/Profile/@user?.username" class="text-sm text-swamp-500 hover:text-swamp-700">@@@user?.username</a>
-                                        <span class="text-swamp-500">·</span>
-                                        <a href="/Post/@post.post_id" class="text-sm text-swamp-500 hover:text-swamp-700">
-                                            @{
-                                                var diff = DateTime.Now - post.created_at;
-                                                string timeAgo;
-                                                if (diff.TotalMinutes < 1) timeAgo = "just now";
-                                                else if (diff.TotalMinutes < 60) timeAgo = $"{(int)diff.TotalMinutes}min";
-                                                else if (diff.TotalHours < 24) timeAgo = $"{(int)diff.TotalHours}h";
-                                                else timeAgo = $"{diff.Days}d";
-                                            }
-                                            @timeAgo
-                                        </a>
-                                    </div>
-                                    <p class="mt-2 text-swamp-700">@post.content</p>
-
-                                    @if (post.post_type == "image" && !string.IsNullOrEmpty(post.media_url))
-                                    {
-                                        <img src="@post.media_url" alt="Post image" class="mt-3 rounded-lg max-w-full">
-                                    }
-
-                                    @if (post.post_type == "video" && !string.IsNullOrEmpty(post.media_url))
-                                    {
-                                        <video controls class="mt-3 rounded-lg max-w-full">
-                                            <source src="@post.media_url" type="video/mp4">
-                                        </video>
-                                    }
-
-                                    <div class="mt-4 flex items-center space-x-6 text-swamp-500">
-                                        <a href="/Post/@post.post_id" class="flex items-center space-x-2 hover:text-swamp-600">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-                                            <span>@(post.Interactions?.Count(i => i.interaction_type == "comment") ?? 0) Answers</span>
-                                        </a>
-                                        <button class="flex items-center space-x-2 hover:text-swamp-600">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                                            <span>@(post.Interactions?.Count(i => i.interaction_type == "reribb") ?? 0) Reribbs</span>
-                                        </button>
-                                        <button class="flex items-center space-x-2 hover:text-swamp-600">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
-                                            <span>@(post.Interactions?.Count(i => i.interaction_type == "like") ?? 0) Likes</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    }
-                }
-            </div>
-
-            <!-- Right Sidebar -->
-            <div class="lg:col-span-1 bg-white">
-                <div class="p-6">
-                    <div class="flex items-start space-x-2 text-swamp-600">
-                        <a href="/" class="hover:text-swamp-800">Home</a>
-                        <span>•</span>
-                        <a href="/privacy" class="hover:text-swamp-800">Privacy</a>
-                        <span>•</span>
-                        <a href="/tos" class="hover:text-swamp-800">Terms</a>
-                    </div>
+        <!-- Right Sidebar -->
+        <div class="lg:col-span-1 bg-white">
+            <div class="p-6">
+                <div class="flex items-start space-x-2 text-swamp-600">
+                    <a href="/" class="hover:text-swamp-800">Home</a>
+                    <span>•</span>
+                    <a href="/privacy" class="hover:text-swamp-800">Privacy</a>
+                    <span>•</span>
+                    <a href="/tos" class="hover:text-swamp-800">Terms</a>
                 </div>
             </div>
         </div>
     </div>
-</body>
-</html>
+</div>

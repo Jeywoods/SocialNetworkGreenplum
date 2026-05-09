@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace GreenswampSite.Pages.Shared
+namespace GreenswampSite.Views.Account
 {
-    public class aboutModel : PageModel
+    public class RegisterModel : PageModel
     {
         public void OnGet()
         {

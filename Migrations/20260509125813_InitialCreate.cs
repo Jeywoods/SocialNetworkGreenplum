@@ -37,32 +37,12 @@ namespace GreenswampSite.Migrations
                     avatar_url = table.Column<string>(type: "TEXT", nullable: true),
                     bio = table.Column<string>(type: "TEXT", nullable: true),
                     created_at = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    is_active = table.Column<bool>(type: "INTEGER", nullable: false)
+                    is_active = table.Column<bool>(type: "INTEGER", nullable: false),
+                    AuthId = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.user_id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Auths",
-                columns: table => new
-                {
-                    user_id = table.Column<int>(type: "INTEGER", nullable: false),
-                    password_hash = table.Column<string>(type: "TEXT", nullable: false),
-                    last_login = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    reset_token = table.Column<string>(type: "TEXT", nullable: true),
-                    token_expiry = table.Column<DateTime>(type: "TEXT", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Auths", x => x.user_id);
-                    table.ForeignKey(
-                        name: "FK_Auths_Users_user_id",
-                        column: x => x.user_id,
-                        principalTable: "Users",
-                        principalColumn: "user_id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -236,9 +216,6 @@ namespace GreenswampSite.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "Auths");
-
             migrationBuilder.DropTable(
                 name: "Events");
 

@@ -18,7 +18,7 @@ public class PostController : Controller
     {
         var post = await _context.Posts
             .Include(p => p.User)
-            .Include(p => p.Event)
+            // .Include(p => p.Event)  // Временно убрано
             .Include(p => p.Interactions)
             .FirstOrDefaultAsync(p => p.post_id == id);
 

@@ -18,8 +18,11 @@ namespace GreenswampSite.Models
         public DateTime created_at { get; set; }
         public bool is_active { get; set; }
 
+        // Связь с Auth (без FOREIGN KEY в БД)
+        public string? AuthId { get; set; }
+
+        // Navigation properties
         public virtual ICollection<Post> Posts { get; set; } = new List<Post>();
         public virtual ICollection<Interaction> Interactions { get; set; } = new List<Interaction>();
-        public virtual Auth? Auth { get; set; }
     }
 }

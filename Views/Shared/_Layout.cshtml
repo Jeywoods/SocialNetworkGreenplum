@@ -44,7 +44,8 @@
             }
     </style>
 </head>
-<body class="bg-swamp-50">
+<body class="bg-swamp-50 flex flex-col min-h-screen">
+    <!-- Navigation -->
     <nav class="bg-white shadow-lg sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex justify-between items-center h-16">
@@ -85,7 +86,7 @@
         });
     </script>
 
-    <main>
+    <main class="flex-grow">
         @RenderBody()
     </main>
 

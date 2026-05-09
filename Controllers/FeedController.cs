@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using GreenswampSite.Data;
+using GreenswampSite.Models;
 using GreenswampSite.Services;
 
 namespace GreenswampSite.Controllers;
@@ -9,15 +11,28 @@ public class FeedController : Controller
 {
     private readonly AppDbContext _context;
     private readonly IHashtagService _hashtagService;
+    private readonly UserManager<Auth> _userManager;
 
-    public FeedController(AppDbContext context, IHashtagService hashtagService)
+    public FeedController(AppDbContext context, IHashtagService hashtagService, UserManager<Auth> userManager)
     {
         _context = context;
         _hashtagService = hashtagService;
+        _userManager = userManager;
     }
 
     public async Task<IActionResult> Index()
     {
+        // Получаем текущего пользователя
+        User? currentUser = null;
+        if (User.Identity.IsAuthenticated)
+        {
+            var auth = await _userManager.GetUserAsync(User);
+            if (auth != null)
+            {
+                currentUser = await _context.Users.FirstOrDefaultAsync(u => u.AuthId == auth.Id);
+            }
+        }
+
         var posts = await _context.Posts
             .Include(p => p.User)
             .Include(p => p.Event)
@@ -43,7 +58,21 @@ public class FeedController : Controller
             ReribbsCount = p.Interactions?.Count(i => i.interaction_type == "reribb") ?? 0,
             IsEvent = p.Event != null,
             EventTime = p.Event?.event_time,
-            EventLocation = p.Event?.location
+            EventLocation = p.Event?.location,
+            UserLiked = currentUser != null && p.Interactions.Any(i => i.user_id == currentUser.user_id && i.interaction_type == "like"),
+            UserReribbed = currentUser != null && p.Interactions.Any(i => i.user_id == currentUser.user_id && i.interaction_type == "reribb")
+        }).ToList();
+
+        // Получаем trending ponds (топ 5 тегов по количеству постов)
+        var trending = await _context.Tags
+            .OrderByDescending(t => t.usage_count)
+            .Take(5)
+            .ToListAsync();
+
+        ViewBag.TrendingTags = trending.Select(t => new TrendingTag
+        {
+            Name = t.tag_name.TrimStart('#'),
+            Count = t.usage_count
         }).ToList();
 
         return View(viewModels);
@@ -68,6 +97,8 @@ public class PostViewModel
     public bool IsEvent { get; set; }
     public DateTime? EventTime { get; set; }
     public string? EventLocation { get; set; }
+    public bool UserLiked { get; set; }
+    public bool UserReribbed { get; set; }
 
     public string TimeAgo
     {
@@ -80,4 +111,10 @@ public class PostViewModel
             return $"{diff.Days}d";
         }
     }
+}
+
+public class TrendingTag
+{
+    public string Name { get; set; } = string.Empty;
+    public int Count { get; set; }
 }
